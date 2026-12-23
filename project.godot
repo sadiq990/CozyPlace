@@ -1,0 +1,47 @@
+config_version=5
+
+[application]
+
+config/name="Quiet Haven"
+run/main_scene="res://scenes/test_corner/test_corner.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+
+[autoload]
+
+Atmosphere="*res://autoload/atmosphere.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=590
+window/handheld/orientation=4
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)
+
+[shader_globals]
+
+sky_light={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+fire_light={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+lamp_light={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+fire_level={
+"type": "float",
+"value": 0.0
+}
+atmosphere_time={
+"type": "float",
+"value": 0.0
+}

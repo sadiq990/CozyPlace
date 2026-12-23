@@ -1,0 +1,32 @@
+# Godot
+.godot/
+*.translation
+export_credentials.cfg
+
+# Portable engine binary, pinned in docs/PLAN.md
+tools/godot/*
+!tools/godot/.gdignore
+
+# Builds, captures, Python
+build/
+captures/
+__pycache__/
+*.blend1
+*.ipa
+*.xcarchive
+*.log
+
+# Signing and secrets
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+.env
+.env.*
+
+# Claude Code per-user state
+.claude/settings.local.json
+
+Thumbs.db
+desktop.ini
+.DS_Store
