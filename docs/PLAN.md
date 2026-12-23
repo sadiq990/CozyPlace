@@ -14,7 +14,7 @@
 | `tools/blender` | Scripts that rebuild the architecture and bake the layers |
 
 ## Engine
-Target: Godot 4.8-stable (10 December 2026, the newest 4.8 release found on 23 December). Phase 0 ran on 4.7.2 because that build was already on the PC. Move to 4.8 before Phase 1 and repeat the captures.
+Pinned: Godot 4.8-stable (6b1d9928d, 10 December 2026, the newest 4.8 release found on 23 December) and Blender 5.3.1. The portable Godot build lives in `tools/godot/` with an empty `_sc_` file next to it. Captures from 4.7.2 and 4.8 were identical pixel for pixel.
 
 Checked in the 4.8 documentation, Mobile renderer: SSAO is not supported. Depth of field, decals (8 per surface), glow, MSAA, depth and height fog, and reflection probes (8 per mesh) are supported. So contact shadows must come from the bake.
 

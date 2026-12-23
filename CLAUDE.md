@@ -17,7 +17,7 @@ Priorities: lighting, sound, materials and window view, smooth performance, ever
 ## Commands (Git Bash)
 - Capture: `bash tools/capture.sh --cams=fireplace --look=dusk` (options are listed in `tools/capture.gd`). `SKIP_IMPORT=1` skips the import.
 - Motion check: add `--frames=8 --step=0.12`.
-- Bake the test corner: `python tools/bake/bake_corner.py 96`, textures: `python tools/bake/make_textures.py`.
+- Bake the test corner: `"/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python-exit-code 1 -P tools/blender/bake_corner.py -- 192` (samples; leave out `-- 192` for final quality). Textures: `python tools/blender/make_textures.py`.
 - Run: `tools/godot/<engine>.exe --path .`
 
 ## Conventions

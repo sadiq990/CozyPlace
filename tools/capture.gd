@@ -4,7 +4,7 @@ extends Node
 
 ## sky, fire, lamp
 const LOOKS := {
-	"dusk": [0.35, 1.0, 0.6],
+	"dusk": [0.6, 1.0, 0.45],
 	"night_fire": [0.03, 1.0, 0.0],
 	"day": [1.6, 0.0, 0.0],
 	"only_sky": [1.0, 0.0, 0.0],

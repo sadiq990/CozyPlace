@@ -14,7 +14,7 @@ uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform sampler2D sky_map : filter_linear, repeat_disable;
 uniform sampler2D fire_map : filter_linear, repeat_disable;
 uniform sampler2D lamp_map : filter_linear, repeat_disable;
-uniform vec3 fire_position = vec3(1.35, 0.5, 0.34);
+uniform vec3 fire_position = vec3(1.35, 0.56, 0.34);
 uniform vec3 lamp_position = vec3(2.72, 1.03, 0.62);
 uniform vec3 window_position = vec3(-0.1, 1.45, 1.9);
 uniform float tile_size = 1.0; // Metres covered by one texture repeat.
@@ -56,6 +56,7 @@ float value_noise(vec3 p) {
 void fragment() {
 	vec2 uv = UV / tile_size;
 	vec4 surface = texture(albedo_map, uv);
+	surface.rgb *= COLOR.rgb; // Every stone and board has its own tint.
 	vec3 mapped = texture(normal_map, uv).xyz * 2.0 - 1.0;
 	mapped.xy *= normal_strength;
 	mapped.z = sqrt(max(1.0 - dot(mapped.xy, mapped.xy), 0.05));
@@ -84,10 +85,13 @@ void fragment() {
 
 	if (ember_strength > 0.0) {
 		float near = 1.0 - smoothstep(0.12, 0.34, distance(world_position, fire_position - vec3(0.0, 0.17, 0.0)));
-		float heat = value_noise(world_position * 60.0 + vec3(0.0, -atmosphere_time * 0.12, atmosphere_time * 0.07));
-		heat *= 0.5 + value_noise(world_position * 170.0);
-		float glow = near * smoothstep(0.3, 0.85, heat) * (0.35 + 0.65 * fire_level);
-		color = mix(color, color * 0.06, near) + vec3(1.0, 0.11, 0.008) * glow * ember_strength * smoothstep(0.0, 0.12, fire_level);
+		// Charred wood: heat shows in thin cracks and on the undersides.
+		float crack = 1.0 - abs(value_noise(world_position * vec3(34.0, 70.0, 70.0)) * 2.0 - 1.0);
+		float breath = value_noise(world_position * 14.0 + vec3(0.0, -atmosphere_time * 0.16, atmosphere_time * 0.09));
+		float under = clamp(0.35 - smooth_normal.y, 0.0, 1.0);
+		float glow = near * (pow(crack, 9.0) * (0.35 + under) + under * under * 0.5) * smoothstep(0.2, 0.8, breath) * (0.35 + 0.65 * fire_level);
+		float ash = value_noise(world_position * 120.0) * clamp(smooth_normal.y, 0.0, 1.0);
+		color = mix(color, color * (0.10 + 0.25 * ash), near) + vec3(1.0, 0.11, 0.008) * glow * ember_strength * smoothstep(0.0, 0.12, fire_level);
 	}
 	if (shade_glow > 0.0) {
 		float height = clamp((world_position.y - 0.92) / 0.22, 0.0, 1.0);

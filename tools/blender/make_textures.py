@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 
-from bake_corner import ALBEDO, OUT
+from corner_scene import ALBEDO, OUT
 
 N = 1024
 rng = np.random.default_rng(3)
@@ -41,23 +41,17 @@ def grain():
     return .58 * fine + .07 * rings + .35 * noise(1.6, 9, 1), fine
 
 
-def boards(name, count, gap, shine, joints):
+def planed(name, shine):
+    """Sawn board without seams. The boards themselves are separate models."""
     g, fine = grain()
-    row = (yy * count).astype(int)
-    v = yy * count - row
-    shift, joint = rng.random(count), np.ones((N, N))
-    tone, tint = rng.uniform(.72, 1.25, (count, 2)), rng.random((count, 2))
-    half = ((xx + shift[row]) % 1 > .5).astype(int) if joints else np.zeros((N, N), int)
-    if joints:
-        u = (xx + shift[row]) % .5
-        joint = np.clip(np.minimum(u, .5 - u) * N / 2.5, 0, 1)
-    rolled = np.empty_like(g)
-    for r in range(count):  # Slide the grain so neighbouring boards differ.
-        rolled[row == r] = np.roll(g, int(rng.integers(N)), 1)[row == r]
-    edge = np.clip(np.minimum(v, 1 - v) * N / count / gap, 0, 1) * joint
-    wear = noise(1.8, 2, 1)
-    save(name, (.5 + rolled) * tone[row, half] * (.22 + .78 * edge) * (.85 + .3 * wear), tint[row, half],
-         shine + .28 * wear + .16 * (1 - fine) + .3 * (1 - edge), edge * .7 + rolled * .22, 3.2)
+    knots = np.zeros((N, N))
+    for _ in range(5):
+        kx, ky, size = rng.random(), rng.random(), rng.uniform(.008, .016)
+        d = np.hypot(((xx - kx + .5) % 1 - .5) / 1.7, (yy - ky + .5) % 1 - .5) / size
+        knots = np.maximum(knots, np.exp(-d ** 2) * .9 + .3 * np.exp(-(d - 1.6) ** 2 * 6))
+    wear, dirt = noise(1.8, 2, 1), noise(1.4, 3, 1)
+    save(name, (.45 + g) * (1 - .62 * knots) * (.72 + .55 * wear) * (.8 + .4 * dirt), noise(1.7, 4, 1),
+         shine + .30 * wear + .16 * (1 - fine), g * .5 + wear * .3 - knots * .2, 2.2)
 
 
 def beam():
@@ -70,24 +64,14 @@ def beam():
 
 
 def stone():
-    cells, aspect = 7, 1.7
-    pts = np.stack(np.meshgrid(np.arange(cells), np.arange(int(cells * aspect)), indexing="ij"), -1).reshape(-1, 2).astype(float)
-    pts[:, 0] += (pts[:, 1] % 2) * .5
-    pts = (pts + rng.uniform(-.27, .27, pts.shape)) / [cells, int(cells * aspect)]
-    wx, wy = xx + (noise(1.9) - .5) * .07, yy + (noise(1.9) - .5) * .07
-    d1, d2, owner = np.full((N, N), 9.), np.full((N, N), 9.), np.zeros((N, N), int)
-    for i, (px, py) in enumerate(pts):
-        dx, dy = (wx - px + .5) % 1 - .5, ((wy - py + .5) % 1 - .5) * aspect
-        d = np.hypot(dx, dy)
-        near = d < d1
-        d2 = np.where(near, d1, np.minimum(d2, d))
-        owner, d1 = np.where(near, i, owner), np.where(near, d, d1)
-    face = np.clip((d2 - d1) * 26, 0, 1) ** .6
-    rough = noise(1.15)
-    tone = rng.uniform(.62, 1.3, len(pts))[owner] * (.55 + .9 * rough)
-    save("stone", np.where(face > .35, tone, .55 + .4 * rough) * (.5 + .5 * face), rng.random(len(pts))[owner],
-         .74 + .22 * rough, face * 2.6 + rough * .9, 4)
-    save("soot", .5 + rough, noise(1.5), .92 + 0 * rough, rough, 4)
+    coarse, medium, fine = noise(1.7), noise(1.05), noise(.45)
+    pits = np.clip((noise(.9, 1, 1, 12) - .66) * 6, 0, 1)
+    lichen = np.clip((noise(1.5, 1, 1, 3) - .62) * 6, 0, 1)
+    tone = (.45 + .6 * coarse + .5 * medium + .25 * fine) * (1 - .5 * pits) * (1 + .35 * lichen)
+    save("stone", tone, noise(1.6), .70 + .25 * medium, medium * 2.2 + fine * .7 - pits * 1.2, 4)
+    save("mortar", .7 + .6 * fine, noise(1.5), .95 + 0 * fine, fine * 1.4 + medium, 4)
+    save("soot", .4 + 1.1 * medium, noise(1.5), .88 + .1 * fine, medium * 1.5 + fine * .5, 4)
+    save("iron", .7 + .6 * medium, noise(1.5), .45 + .3 * medium, fine, 2)
 
 
 def cloth():
@@ -95,12 +79,14 @@ def cloth():
     stripe = 1 - .45 * ((yy * 5 % 1) < .16)
     save("rug", (.5 + weave * .7) * stripe * (.7 + .6 * noise(1.4)), noise(1.8), .93 + 0 * weave, weave + noise(.8) * .5, 1.6)
     save("shade", .8 + .3 * weave, noise(1.8), .9 + 0 * weave, weave, .8)
+    slub = noise(.8, 8, 1) + noise(.8, 1, 8)
+    save("linen", .5 + .3 * weave + .35 * slub, noise(1.8), .93 + 0 * weave, weave * .8 + slub * .5, 1.3)
     glaze = noise(1.9)
     save("ceramic", .85 + .3 * glaze + .2 * (noise(.4) > .86), glaze, .22 + .25 * glaze, glaze, 1)
 
 
-boards("floor", 7, 3.5, .30, True)
-boards("wall", 6, 5, .52, False)
+planed("floor", .30)
+planed("wall", .52)
 beam()
 stone()
 cloth()

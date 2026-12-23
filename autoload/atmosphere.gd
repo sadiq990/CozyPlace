@@ -16,7 +16,7 @@ var paused := false
 
 const FIRE_COOL := Vector3(1.0, 0.30, 0.065)
 const FIRE_HOT := Vector3(1.0, 0.43, 0.13)
-const LAMP_COLOR := Vector3(1.0, 0.56, 0.24)
+const LAMP_COLOR := Vector3(1.0, 0.66, 0.36)
 const SKY_STRENGTH := 4.5
 const FIRE_STRENGTH := 4.5
 const LAMP_STRENGTH := 2.2
