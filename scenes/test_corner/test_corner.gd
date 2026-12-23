@@ -32,9 +32,14 @@ func _ready() -> void:
 		camera.look_at_from_position(CAMERAS[key][0], CAMERAS[key][1])
 		camera.add_to_group("capture")
 	(get_node("room_wide") as Camera3D).make_current()
-	Atmosphere.sky = 0.35
+	Atmosphere.sky = 0.6
 	Atmosphere.fire = 1.0
-	Atmosphere.lamp = 0.6
+	Atmosphere.lamp = 0.45
+	if not Atmosphere.paused:  # Paused means the capture tool is running.
+		var viewer := Camera3D.new()
+		viewer.set_script(preload("res://scenes/test_corner/free_look.gd"))
+		add_child(viewer)
+		viewer.make_current()
 
 
 func _light_the_room() -> void:
