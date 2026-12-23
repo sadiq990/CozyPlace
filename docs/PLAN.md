@@ -37,3 +37,6 @@ Checked in the 4.8 documentation, Mobile renderer: SSAO is not supported. Depth 
 - Xcode versions on Codemagic and the iOS 27 SDK.
 - Minimum iOS version for Godot's Metal renderer. The iOS export page does not state it.
 - Audio behaviour when the screen locks (before Phase 4).
+
+## Repository
+Binary files are stored in plain Git, not Git LFS, because the GitHub LFS budget is used up. Every bake adds about 20 MB to the history, so commit final bakes only. GitHub rejects files over 100 MB.
